@@ -356,7 +356,7 @@ const PHASES=[
    {g:'Laboratorio en casa',items:[
     ['UTM: máquinas virtuales en el Mac','https://mac.getutm.app'],
     ['Kali Linux (elige ARM64 si tu Mac tiene chip Apple)','https://www.kali.org/get-kali/'],
-    ['Mi lab: Juice Shop y DVWA con Docker en tu Mac','#milab']]}],
+    ['Mi lab: Juice Shop y DVWA con Docker','#milab']]}],
   certs:['ccna','netplus','secplus']},
  {id:'f3',name:'Especialidad',time:'6–12 meses',goal:'Elegir una rama y practicar en serio.',topics:[
    {id:'rama',t:'Elegir rama: AppSec, Pentesting, Blue Team o Cloud'},
@@ -478,7 +478,7 @@ function renderResultados(){
      :'<p class="empty">'+T('Todavía no hay nada. Cada nivel del laboratorio, tema marcado o certificación aprobada aparecerá aquí, y puedes añadir tus sesiones de estudio y exámenes de práctica con el formulario.')+'</p>'}
    </section>
    <section class="card"><h2>${T('Copia de seguridad')}</h2>
-    <p class="muted" style="max-width:65ch">${T('Todo se guarda en este navegador. Descarga una copia para no perder tu progreso, y usa Importar para recuperarlo en otro equipo o navegador.')}</p>
+    <p class="muted" style="max-width:65ch">${T('Tu progreso se guarda en este navegador y, si has iniciado sesión, también en la nube. Puedes descargar una copia y usar Importar para recuperarlo en otro equipo o navegador.')}</p>
     <div class="row"><button class="btn" type="button" id="bk-out">${T('Descargar copia')}</button><label class="btn ghost" style="display:inline-block;cursor:pointer">${T('Importar copia')}<input type="file" id="bk-in" accept="application/json,.json" hidden></label></div>
     <div id="bk-msg"></div></section>`;
   $('#logf').addEventListener('submit',e=>{e.preventDefault();const title=$('#lg-title').value.trim();if(!title)return;
@@ -501,24 +501,24 @@ const LAB_APPS=[
   what:'App PHP clásica con un módulo por vulnerabilidad y cuatro niveles de dificultad.',
   tip:'La primera vez pulsa "Create / Reset Database". Empieza con el nivel de seguridad en Low y súbelo cuando lo domines.'}];
 const LAB_CMDS={
- up:'cd ~/cyber-lab/lab && docker compose up -d',
- ps:'cd ~/cyber-lab/lab && docker compose ps',
- stop:'cd ~/cyber-lab/lab && docker compose stop',
- down:'cd ~/cyber-lab/lab && docker compose down -v'};
+ up:'cd ~/Code/cyber-lab/lab && docker compose up -d',
+ ps:'cd ~/Code/cyber-lab/lab && docker compose ps',
+ stop:'cd ~/Code/cyber-lab/lab && docker compose stop',
+ down:'cd ~/Code/cyber-lab/lab && docker compose down -v'};
 function labCmd(k){return `<div class="lab-cmd"><pre>${esc(LAB_CMDS[k])}</pre><button class="btn ghost" type="button" data-copy="${k}">${T('Copiar')}</button></div>`}
 function renderMiLab(){
   $('#v-milab').innerHTML=`
   <section class="card"><h2>${T('Mi laboratorio')}</h2>
-   <p>${T('Dos aplicaciones hechas <b>vulnerables a propósito</b> para practicar en tu Mac, sin riesgo para nadie. Funcionan con Docker y solo escuchan en <code>localhost</code>: nadie de tu red ni de internet puede entrar.')}</p>
-   <p class="muted">${T('El navegador no puede instalar nada en tu ordenador, por eso los pasos se hacen en la Terminal del Mac. Solo la primera vez tarda (descarga ~1 GB).')}</p></section>
+   <p>${T('Dos aplicaciones hechas <b>vulnerables a propósito</b> para practicar sin riesgo para nadie. Funcionan con Docker y solo escuchan en <code>localhost</code>: nadie de tu red ni de internet puede entrar.')}</p>
+   <p class="muted">${T('El navegador no puede instalar nada en tu ordenador, por eso los pasos se hacen en una terminal del equipo del laboratorio. Si está en otro equipo (la PC), ábrelas por escritorio remoto o con un túnel SSH. Solo la primera vez tarda (descarga ~1 GB).')}</p></section>
   <section class="card" id="ml-isolated"></section>
   <section class="card" id="ml-retos"></section>
   <p class="eyebrow ml-or">${T('Otra opción: encenderlo tú con docker compose')}</p>
-  <section class="card"><h2>${T('1. Instala Docker Desktop (una vez)')}</h2>
-   <p>${T('Descárgalo, ábrelo y espera a que diga que está en marcha.')} <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener noreferrer">Docker Desktop ↗</a></p>
-   <p class="muted">${T('En Ajustes → Resources puedes limitar la memoria (con 4 GB basta) para que el Mac no se ponga lento.')}</p></section>
+  <section class="card"><h2>${T('1. Instala Docker (una vez)')}</h2>
+   <p>${T('En Ubuntu, Docker Engine (paquetes docker.io y docker-compose-v2). En Mac o Windows, Docker Desktop: ábrelo y espera a que diga que está en marcha.')} <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener noreferrer">Docker Desktop ↗</a></p>
+   <p class="muted">${T('En Docker Desktop, Ajustes → Resources te deja limitar la memoria (con 4 GB basta) para que el equipo no se ponga lento.')}</p></section>
   <section class="card"><h2>${T('2. Enciende el laboratorio')}</h2>
-   <p>${T('Pega esto en la Terminal del Mac:')}</p>${labCmd('up')}
+   <p>${T('Pega esto en la terminal:')}</p>${labCmd('up')}
    <p class="muted">${T('Para ver si está todo en marcha:')}</p>${labCmd('ps')}</section>
   <section class="card"><h2>${T('3. Practica')}</h2>
    <div class="lab-apps">${LAB_APPS.map(a=>`<div class="lab-app"><h3>${esc(a.name)} <span class="pill pendiente" id="st-${a.id}">${T('Sin comprobar')}</span></h3>

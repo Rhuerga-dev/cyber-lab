@@ -540,7 +540,7 @@ function init() {
     if (fresh) afterLogin(); else { pull(); loadContent(); }   // recién entrado: decide qué progreso conservar
     refreshUser();
   }
-  // En tu Mac (localhost) se puede probar sin cuenta: el contenido sale de private/js.
+  // En local (localhost) se puede probar sin cuenta: el contenido sale de private/js.
   else if (LOCAL) loadContent();
   // En la web publicada, sin sesión no hay app: a la página de login.
   else goLogin();

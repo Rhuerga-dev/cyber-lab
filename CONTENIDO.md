@@ -1,6 +1,6 @@
 # Escribir lecciones propias en Cyber Lab
 
-> **Dónde está el contenido.** Las lecciones, los simuladores y los ejercicios están en `private/js/`, que **no** se sube al repo público. La web publicada los pide a la API (`GET /api/content`) solo después de iniciar sesión. En tu Mac, con `python3 -m http.server`, se cargan directamente de `private/js/` sin cuenta. Haz copia de `private/` en su propio repo **privado** de GitHub.
+> **Dónde está el contenido.** Las lecciones, los simuladores y los ejercicios están en `private/js/`, que **no** se sube al repo público. La web publicada los pide a la API (`GET /api/content`) solo después de iniciar sesión. En local (`localhost`, con `python3 -m http.server`), se cargan directamente de `private/js/` sin cuenta. `private/` es un enlace a `~/Code/cyber-lab-content`, que tiene su propio repo **privado** en GitHub.
 
 Escribes en **`private/js/lessons/mis-lecciones.js`** y el motor hace el resto. No hace falta tocar `course.js`.
 Tus lecciones aparecen al final de su fase, antes del examen. También añaden preguntas al examen y tarjetas al Repaso.
@@ -8,7 +8,7 @@ Tus lecciones aparecen al final de su fase, antes del examen. También añaden p
 ## Flujo de trabajo
 
 ```
-cd ~/cyber-lab
+cd ~/Code/cyber-lab
 node tools/check-lessons.js
 python3 -m http.server 8090
 ```
@@ -16,7 +16,9 @@ python3 -m http.server 8090
 1. Edita `private/js/lessons/mis-lecciones.js`. Copia el ejemplo comentado que trae y cámbialo.
 2. Comprueba con `node tools/check-lessons.js`. Tiene que decir **✓ Sin errores**.
 3. Prueba en el navegador con `python3 -m http.server 8090` y abre http://localhost:8090. Ctrl+C para pararlo.
-4. Haz `git add -A`, `git commit -m "Lección: ..."` y `git push`.
+   Si estás en el Mac y la carpeta está en la PC, ábrelo por escritorio remoto o con un túnel SSH
+   (`ssh -N -L 8090:127.0.0.1:8090 server`).
+4. Guarda en el repo del contenido: `cd ~/Code/cyber-lab-content`, `git add -A`, `git commit -m "Lección: ..."` y `git push`.
 
 ¿Quieres más archivos? Crea `private/js/lessons/otra.js` con el mismo formato y añádelo **solo** a la lista `files` de `private/js/manifest.json` (es la fuente única: la API y la web leen de ahí). El comprobador descubre las lecciones de `lessons/` por su cuenta.
 
@@ -79,6 +81,8 @@ cards: [
 ```
 
 Temas existentes: Fase 2 `cia` `cripto` `vulns` `web` `tools` `lab` · Fase 3 `rama` `siem` `auditar` `informe` · Cisco `ios` `vlan` `trunk` `rout` `acl` `hard`.
+Ojo: estos son los temas del **examen** (`bank`). Los temas de la **Ruta** que marca una lección (`topics: [...]`) son otros:
+por ejemplo, `f2-web` marca `owasp` y `f2-homelab` marca `homelab`.
 Si necesitas otro, decláralo en `topics: { recon: ['Reconocimiento', 'f2-mi-leccion'] }`.
 
 ## Inglés
@@ -137,16 +141,17 @@ La práctica ofensiva real la haces fuera, en sitios legales hechos para eso. Lu
 
 ## 2. Home lab (lección f2-homelab)
 
-- [ ] UTM en el Mac con una VM Kali (ARM64) y una VM víctima en red **solo-host**.
-- [ ] Haz un snapshot antes de cada práctica.
+- [x] El laboratorio vive en **Docker en la PC de Ubuntu** (`~/Code/cyber-lab/lab`): Juice Shop y DVWA, solo en `127.0.0.1`.
+- [ ] Desde el Mac, ábrelo por **escritorio remoto (RDP)** o con un **túnel SSH**. Nunca cambies `127.0.0.1` por `0.0.0.0`.
+- [ ] Antes de cada práctica, vuelve al estado limpio: `docker compose down -v` (es el «snapshot» de Docker).
 
 ## 3. Lecciones que puedes escribir tú
 
 Después de cada lab o sala, escribe una lección con lo que aprendiste:
 
-- [ ] `f2-burp`: qué es un proxy, interceptar una petición a tu propia app y cómo leer cabeceras. Usa `choice` y `answer`.
-- [ ] `f2-sqli-defensa`: por qué ocurre y cómo se corrige (consultas preparadas, como hace Laravel con Eloquent). Pregunta qué línea es vulnerable entre dos fragmentos de código.
-- [ ] `f2-xss-defensa`: el escape de salida (`{{ }}` frente a `{!! !!}` en Blade) y la CSP. Puedes enlazarlo con las cabeceras que pusimos en tus apps.
+- [x] `f2-burp`: hecho en Hacking ético M2 (`he-burp-proxy`, `he-burp-repeater`, `he-burp-cookie`, `he-burp-decoder`, `he-burp-intruder`).
+- [x] `f2-sqli-defensa`: hecho en `f2-sqli-practica`.
+- [x] `f2-xss-defensa`: hecho en `f2-xss-practica`.
 - [ ] `f2-wireshark`: el simulador ya tiene `captura.pcap` y `tcpdump`. Haz una lección que lea esa captura (mira la de la Fase 1 como modelo).
 - [ ] Añade 2–3 preguntas al `bank` por cada lección, para que el examen crezca.
 

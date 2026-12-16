@@ -1,7 +1,7 @@
 /* Cyber Lab · Utilidades comunes (se carga antes que los demás módulos).
    Pone en window.CLUtil las funciones que antes estaban copiadas en cada archivo:
    - esc:   escapa texto para meterlo en HTML sin riesgo de inyección (&, <, >, ", ').
-   - isLocal: ¿la web corre en este Mac (localhost)? Para el modo de pruebas sin API.
+   - isLocal: ¿la web corre en local (localhost)? Para el modo de pruebas sin API.
    - store:  leer/guardar en localStorage sin que un fallo rompa la página.
    - fresh:  pide un ejercicio nuevo a un generador sin repetir los últimos (Práctica).
    Mantiene EXACTAMENTE el comportamiento que tenían las copias. */

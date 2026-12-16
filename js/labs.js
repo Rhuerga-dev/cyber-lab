@@ -1,6 +1,6 @@
 /* Cyber Lab · Laboratorios aislados bajo demanda (dentro de Mi lab)
    Un clic crea Juice Shop o DVWA en su propia red Docker sin salida a internet; se apaga solo a las 2 horas.
-   La web solo habla con la API (con tu sesión); la API habla con el Runner de tu Mac. */
+   La web solo habla con la API (con tu sesión); la API habla con el Runner de la PC (Docker). */
 (function (global) {
 'use strict';
 
@@ -56,10 +56,10 @@ function paint() {
   const past = labs.filter(l => !ACTIVE.includes(l.status)).slice(0, 3);
   const needRunner = allowed && (!runner.configured || !!runner.error);
   let html = `<h2>${esc(t('Laboratorio aislado con un clic'))} <span class="pill aprobado">${esc(t('Recomendado'))}</span></h2>
-    <p>${esc(t('Sin comandos: eliges la app y se crea en su propia red de Docker, sin salida a internet ni a tu red. Solo este Mac puede abrirla y se apaga sola a los {m} minutos.', { m: ttl }))}</p>`;
+    <p>${esc(t('Sin comandos: eliges la app y se crea en su propia red de Docker, sin salida a internet ni a tu red. Solo se abre desde la PC del laboratorio (desde el Mac, por escritorio remoto o túnel SSH) y se apaga sola a los {m} minutos.', { m: ttl }))}</p>`;
   if (needRunner) {
     html += `<div class="fb hint"><p><b>${esc(runner.configured ? t('El Runner no responde.') : t('Falta configurar el Runner en la API.'))}</b> ${esc(runner.error || '')}</p>
-      <p>${esc(t('Abre Docker Desktop y, en la Terminal del Mac, arranca el Runner (déjalo abierto mientras practicas):'))}</p>
+      <p>${esc(t('En una terminal de la PC (o por SSH desde el Mac), arranca el Runner (déjalo abierto mientras practicas):'))}</p>
       <div class="lab-cmd"><pre>${esc(START_CMD)}</pre><button class="btn ghost" type="button" id="lb-copy">${esc(t('Copiar'))}</button></div>
       <div class="row"><button class="btn ghost" type="button" id="lb-retry">${esc(t('Reintentar'))}</button></div></div>`;
   }
@@ -70,10 +70,10 @@ function paint() {
       ${cur.status !== 'ready' ? `<p class="muted lb-step"><span class="lb-spin" aria-hidden="true"></span> ${esc(cur.step ? t(cur.step) : cur.status === 'stopping' ? t('Borrando los contenedores…') : t('Preparando el laboratorio…'))}</p>` : ''}
       <div class="row">${cur.status === 'ready' && cur.access_url ? `<a class="btn" href="${esc(cur.access_url)}" target="_blank" rel="noopener noreferrer">${esc(t('Abrir'))} ${esc(cur.access_url.replace('http://', ''))} ↗</a>` : ''}
       <button class="btn ghost" type="button" id="lb-stop"${busy ? ' disabled' : ''}>${esc(cur.status === 'stopping' ? t('Reintentar apagado') : t('Detener y borrar'))}</button></div>
-      ${cur.status === 'ready' && !cur.access_url ? `<p class="muted small">${esc(t('Está encendido, pero el acceso solo funciona desde el mismo Mac del Runner.'))}</p>` : ''}</div>`;
+      ${cur.status === 'ready' && !cur.access_url ? `<p class="muted small">${esc(t('Está encendido, pero el acceso solo funciona desde la misma PC del Runner.'))}</p>` : ''}</div>`;
   } else if (!allowed) {
-    // El Runner corre en el Mac del administrador y el enlace solo abre allí: a los demás no les sirve.
-    html += `<div class="fb hint"><p>${esc(t('Los laboratorios en Docker solo están disponibles para el administrador de Cyber Lab: se encienden en su Mac y solo se pueden abrir desde allí.'))}</p>
+    // El Runner corre en la PC del administrador y el enlace solo abre allí: a los demás no les sirve.
+    html += `<div class="fb hint"><p>${esc(t('Los laboratorios en Docker solo están disponibles para el administrador de Cyber Lab: se encienden en su PC y solo se pueden abrir desde allí.'))}</p>
       <p>${esc(t('Mientras tanto, puedes practicar en tu propio equipo con Docker, o en plataformas como TryHackMe o PortSwigger Academy.'))}</p></div>`;
   } else {
     html += `<div class="lab-apps">${Object.entries(SCEN).map(([id, s]) => `<div class="lab-app"><h3>${esc(s.name)}</h3><p>${esc(t(s.what))}</p>
