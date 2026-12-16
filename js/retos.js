@@ -12,7 +12,7 @@ const fmt = s => esc(s).split('\n\n').map(p => '<p>' + p.replace(/`([^`]+)`/g, '
 const KEY = 'cyberlab-retos-v1';
 const TIERS = ['g', 'p', 'd'], TNAME = { g: 'Guiado', p: 'Práctica', d: 'Dominio' }, MAXH = { g: Infinity, p: 1, d: 0 };
 const APPS = { 'juice-shop': 'OWASP Juice Shop', dvwa: 'DVWA', otro: 'Otro' };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = window.CLUtil.today;   // local date, the same one app.js uses
 
 let root = null, curId = null, msg = null;
 const list = () => (Array.isArray(global.CL_RETOS) ? global.CL_RETOS : []).filter(r => r && r.id && r.title);
@@ -20,8 +20,9 @@ const prog = () => { const p = global.CL && global.CL.prog; if (!p) return {}; i
 const pr = id => prog()[id] || {};
 const mark = (id, k) => { const p = prog(); p[id] = Object.assign({}, p[id], { [k]: today() }); };
 const save = () => { try { global.CL.save(); } catch (e) {} };
-function readAll() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-function writeAll(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+const store = window.CLUtil.store;
+function readAll() { try { return JSON.parse(store.get(KEY) || '{}') || {}; } catch (e) { return {}; } }
+function writeAll(o) { store.set(KEY, JSON.stringify(o)); }
 const mastered = id => !!pr(id).d;
 // A reto opens when the previous reto of its own series (optional `serie` field) is mastered,
 // so a new series (e.g. 'he') doesn't wait for the DVWA / Juice Shop ones.
@@ -146,5 +147,5 @@ function result(r, rv, tier, a) {
 
 global.addEventListener && global.addEventListener('cl-content', () => { if (root && root.isConnected) render(root); });
 if (global.I18N && global.I18N.onChange) global.I18N.onChange(kind => { if (kind === 'lang' && root && root.isConnected) paint(); });
-global.Retos = { render, _correct: correct, _sha256: sha256 };
+global.Retos = { render, _correct: correct };
 })(window);

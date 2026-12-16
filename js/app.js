@@ -136,22 +136,21 @@ const LEVELS=[
   <div class="ex">Saludo completo: SYN → SYN-ACK → ACK<br>Escaneo SYN (-sS): SYN → SYN-ACK → RST (no completa la conexión)</div>`,
   gen:genTcp},
 ];
-const SOON=[];
 
 /* progreso */
-let prog={done:[],streak:{},cur:0,topics:{},certs:{},log:[]};
-try{const s=JSON.parse(localStorage.getItem('cyberlab-v1')||'null');if(s&&Array.isArray(s.done))prog=Object.assign(prog,s)}catch(e){}
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// cleanProg checks the types and keeps prog.cur inside LEVELS (a bad copy can't break the page).
+const store=CLUtil.store,today=CLUtil.today,cleanProg=d=>CLUtil.cleanProg(d,LEVELS.length);
+let prog=CLUtil.emptyProg();
+try{const s=JSON.parse(store.get('cyberlab-v1')||'null');if(s&&Array.isArray(s.done))prog=cleanProg(s)}catch(e){}
 const esc=window.CLUtil.esc;
 let logSeq=Date.now();
 function addLog(e){prog.log.push(Object.assign({id:String(logSeq++),date:today()},e))}
-function save(){try{localStorage.setItem('cyberlab-v1',JSON.stringify(prog))}catch(e){}if(window.Sync)Sync.changed()}
+function save(){store.set('cyberlab-v1',JSON.stringify(prog));if(window.Sync)Sync.changed()}
 const unlocked=i=>i===0||prog.done.includes(LEVELS[i-1].id);
 
 function paintPath(){
   $('#path').innerHTML=LEVELS.map((L,i)=>{const done=prog.done.includes(L.id),open=unlocked(i);
-    return `<button type="button" class="lvl${done?' done':''}" data-i="${i}" ${i===prog.cur?'aria-current="step"':''} ${open?'':'disabled'}><span class="num">${done?'✓':i+1}</span><span><span class="t">${T(L.title)}</span><br><span class="s">${open?T(L.sub):T('Bloqueado')}</span></span></button>`}).join('')+
-   SOON.map((S,j)=>`<button type="button" class="lvl soon" disabled><span class="num">${LEVELS.length+j+1}</span><span><span class="t">${T(S.title)}</span><br><span class="s">${T('Próximamente')}</span></span></button>`).join('');
+    return `<button type="button" class="lvl${done?' done':''}" data-i="${i}" ${i===prog.cur?'aria-current="step"':''} ${open?'':'disabled'}><span class="num">${done?'✓':i+1}</span><span><span class="t">${T(L.title)}</span><br><span class="s">${open?T(L.sub):T('Bloqueado')}</span></span></button>`}).join('');
   document.querySelectorAll('#path .lvl[data-i]').forEach(b=>b.addEventListener('click',()=>{prog.cur=+b.dataset.i;save();render();window.scrollTo({top:0,behavior:'smooth'})}));
   paintOverall();
 }
@@ -288,11 +287,11 @@ document.querySelectorAll('.segb').forEach(b=>b.addEventListener('click',()=>{C.
 $('#calc-clear').addEventListener('click',()=>{C.v=[0,0,0,0];paintCalc()});
 buildCalc();
 function setCalc(open){$('#calc').hidden=!open;$('#calc-fab').setAttribute('aria-expanded',String(open));$('#calc-fab').textContent=open?T('Ocultar calculadora'):T('Calculadora');
-  document.body.classList.toggle('calc-open',open);try{localStorage.setItem('cyberlab-calc',open?'1':'0')}catch(e){}}
+  document.body.classList.toggle('calc-open',open);store.set('cyberlab-calc',open?'1':'0')}
 $('#calc-fab').addEventListener('click',()=>setCalc($('#calc').hidden));
 $('#calc-close').addEventListener('click',()=>{setCalc(false);$('#calc-fab').focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#calc').hidden){setCalc(false);$('#calc-fab').focus()}});
-try{if(localStorage.getItem('cyberlab-calc')==='1'&&window.innerWidth>=1100)setCalc(true)}catch(e){}
+if(store.get('cyberlab-calc')==='1'&&window.innerWidth>=1100)setCalc(true);
 
 /* ================= HOJA DE RUTA ================= */
 const STATUS={pendiente:'Pendiente',estudiando:'Estudiando',programado:'Examen programado',aprobado:'Aprobado'};
@@ -488,7 +487,7 @@ function renderResultados(){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cyber-lab-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     $('#bk-msg').innerHTML='<div class="fb ok">'+T('Copia descargada.')+'</div>'});
   $('#bk-in').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.done))throw 0;
-      delete d.app;delete d.exported;prog=Object.assign({done:[],streak:{},cur:0,topics:{},certs:{},log:[]},d);save();render();renderResultados();$('#bk-msg').innerHTML='<div class="fb ok">'+T('Copia importada. Tu progreso está restaurado.')+'</div>'}
+      delete d.app;delete d.exported;prog=cleanProg(d);save();render();renderResultados();$('#bk-msg').innerHTML='<div class="fb ok">'+T('Copia importada. Tu progreso está restaurado.')+'</div>'}
     catch(err){$('#bk-msg').innerHTML='<div class="fb bad">'+T('Ese archivo no es una copia de Cyber Lab. Elige el archivo .json que descargaste con "Descargar copia".')+'</div>'}};r.readAsText(f)});
 }
 
@@ -555,7 +554,7 @@ function renderMiLab(){
 const VIEWS=['ruta','curso','repaso','terminal','practica','certs','resultados','milab','redes'];
 window.CL={get prog(){return prog},save,addLog,paintOverall,
   _i18nData:()=>({LEVELS,PHASES,CERTS,STATUS,TYPES,PORT_NOTE,PORTS,TCP_Q}),
-  replace(d){prog=Object.assign({done:[],streak:{},cur:0,topics:{},certs:{},log:[]},d||{});try{localStorage.setItem('cyberlab-v1',JSON.stringify(prog))}catch(e){}applyPrefs();render();route()}};
+  replace(d){prog=cleanProg(d);store.set('cyberlab-v1',JSON.stringify(prog));applyPrefs();render();route()}};
 // Idioma y tema: se guardan también en el progreso para que viajen con tu cuenta
 function applyPrefs(){const p=prog.prefs||{};if(p.lang&&p.lang!==I18N.lang)I18N.setLang(p.lang,true);if(p.theme&&p.theme!==I18N.theme)I18N.setTheme(p.theme,true);I18N.applyStatic()}
 I18N.onChange((kind,v)=>{prog.prefs=Object.assign({},prog.prefs,{[kind]:v});save();

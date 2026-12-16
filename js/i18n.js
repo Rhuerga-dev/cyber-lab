@@ -5,8 +5,7 @@
 (function (global) {
 'use strict';
 const KL = 'cyberlab-lang', KT = 'cyberlab-theme';
-const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const get = global.CLUtil.store.get, set = global.CLUtil.store.set;
 
 const DICT = global.I18N_DICT = global.I18N_DICT || { en: {} };
 // Español por defecto: solo cambia si el alumno elige otro idioma

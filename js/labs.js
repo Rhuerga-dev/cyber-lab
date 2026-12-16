@@ -13,6 +13,8 @@ const SCEN = {
 };
 const STATUS = { pending: ['En cola', 'pendiente'], starting: ['Preparando', 'programado'], ready: ['Listo', 'aprobado'], stopping: ['Apagando', 'programado'], stopped: ['Detenido', 'pendiente'], failed: ['Error', 'pendiente'] };
 const START_CMD = 'cd ~/Code/cyber-lab-api/runner && ./start.sh';
+// The lab link comes from the API: only open it if it is a plain web address (no javascript: etc.).
+const webUrl = u => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '');
 
 let root = null, labs = [], runner = { configured: true, error: null }, allowed = true, ttl = 120, msg = '', busy = false, timer = null, armed = 0, loaded = false;
 
@@ -34,7 +36,7 @@ async function refresh() {
     const r = await global.Sync.labs.list();
     labs = Array.isArray(r.data) ? r.data : []; runner = r.runner || runner; allowed = r.allowed !== false; ttl = r.ttl_minutes || ttl; loaded = true;
   } catch (e) {
-    runner = { configured: true, error: e.offline ? t('No puedo conectar con el servidor ahora mismo. Comprueba que tu API está encendida.') : (e.body && e.body.message ? global.Sync.tr(e.body.message) : t('No se pudo consultar los laboratorios.')) };
+    runner = { configured: true, error: e.offline ? global.CLUtil.netError(e) : (e.body && e.body.message ? global.Sync.tr(e.body.message) : t('No se pudo consultar los laboratorios.')) };
     loaded = true;
   }
   paint();
@@ -65,12 +67,13 @@ function paint() {
   }
   if (cur) {
     const sc = SCEN[cur.scenario] || { name: cur.scenario, login: '' }, [label, pill] = STATUS[cur.status] || [cur.status, 'pendiente'];
+    const url = webUrl(cur.access_url);
     html += `<div class="lab-app lb-cur"><h3>${esc(sc.name)} <span class="pill ${pill}">${esc(t(label))}</span></h3>
       ${cur.status === 'ready' ? `<p><b>${esc(t('Acceso:'))}</b> ${esc(t(sc.login))}</p><p class="muted">${esc(t('Se apaga sola en {x}.', { x: left(cur.expires_at) }))} <span id="lb-left"></span></p>` : ''}
       ${cur.status !== 'ready' ? `<p class="muted lb-step"><span class="lb-spin" aria-hidden="true"></span> ${esc(cur.step ? t(cur.step) : cur.status === 'stopping' ? t('Borrando los contenedores…') : t('Preparando el laboratorio…'))}</p>` : ''}
-      <div class="row">${cur.status === 'ready' && cur.access_url ? `<a class="btn" href="${esc(cur.access_url)}" target="_blank" rel="noopener noreferrer">${esc(t('Abrir'))} ${esc(cur.access_url.replace('http://', ''))} ↗</a>` : ''}
+      <div class="row">${cur.status === 'ready' && url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t('Abrir'))} ${esc(url.replace('http://', ''))} ↗</a>` : ''}
       <button class="btn ghost" type="button" id="lb-stop"${busy ? ' disabled' : ''}>${esc(cur.status === 'stopping' ? t('Reintentar apagado') : t('Detener y borrar'))}</button></div>
-      ${cur.status === 'ready' && !cur.access_url ? `<p class="muted small">${esc(t('Está encendido, pero el acceso solo funciona desde la misma PC del Runner.'))}</p>` : ''}</div>`;
+      ${cur.status === 'ready' && !url ? `<p class="muted small">${esc(t('Está encendido, pero el acceso solo funciona desde la misma PC del Runner.'))}</p>` : ''}</div>`;
   } else if (!allowed) {
     // El Runner corre en la PC del administrador y el enlace solo abre allí: a los demás no les sirve.
     html += `<div class="fb hint"><p>${esc(t('Los laboratorios en Docker solo están disponibles para el administrador de Cyber Lab: se encienden en su PC y solo se pueden abrir desde allí.'))}</p>
@@ -94,7 +97,7 @@ async function create(scenario) {
   if (busy) return;
   busy = true; msg = ''; paint();
   try { await global.Sync.labs.create(scenario); }
-  catch (e) { msg = e.offline ? t('No puedo conectar con el servidor ahora mismo. Comprueba que tu API está encendida.') : (e.body && e.body.message ? global.Sync.tr(e.body.message) : t('No se pudo crear el laboratorio.')); }
+  catch (e) { msg = e.offline ? global.CLUtil.netError(e) : (e.body && e.body.message ? global.Sync.tr(e.body.message) : t('No se pudo crear el laboratorio.')); }
   busy = false; refresh();
 }
 
@@ -104,7 +107,7 @@ async function stop(cur, btn) {
   if (Date.now() - armed > 4000) { armed = Date.now(); btn.textContent = t('¿Seguro? Se borra todo lo que hiciste dentro. Pulsa otra vez'); return; }
   armed = 0; busy = true; msg = ''; btn.disabled = true; btn.textContent = t('Borrando…');
   try { await global.Sync.labs.stop(cur.id); }
-  catch (e) { msg = e.offline ? t('No puedo conectar con el servidor ahora mismo. Comprueba que tu API está encendida.') : (e.body && e.body.message ? global.Sync.tr(e.body.message) : t('No se pudo detener el laboratorio.')); }
+  catch (e) { msg = e.offline ? global.CLUtil.netError(e) : (e.body && e.body.message ? global.Sync.tr(e.body.message) : t('No se pudo detener el laboratorio.')); }
   busy = false; refresh();
 }
 

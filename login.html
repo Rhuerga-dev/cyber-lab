@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cyber-api.huergalabs.dev http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/boot.js?v=97cbe81318"></script>
-<script src="js/util.js?v=97cbe81318"></script>
+<script src="js/boot.js?v=77ca46d823"></script>
+<script src="js/util.js?v=77ca46d823"></script>
 <meta name="description" content="Aprende ciberseguridad desde cero, paso a paso, practicando.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +63,6 @@ code{font-family:var(--f-mono);font-size:.92em}
 .lvl[aria-current="step"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .lvl[aria-current="step"] .num{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .lvl:disabled{cursor:default;opacity:.55}
-.lvl.soon{border-style:dashed}
 
 /* Panel */
 .main{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -222,9 +221,8 @@ dialog.acct::backdrop{background:rgba(10,16,22,.55)}
 .acct-head .btn{padding:4px 10px;font-size:14px}
 dialog.acct p{margin:8px 0}
 .acct-form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.acct-form label,.acct-adv label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-.acct-form input,.acct-adv input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
-.acct-adv{margin-top:14px;font-size:14px}.acct-adv summary{color:var(--muted);cursor:pointer}
+.acct-form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.acct-form input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
 .choice2{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 .small{font-size:13px}
 /* Repaso */
@@ -352,7 +350,7 @@ body[data-view="redes"] #calc-fab,body[data-view="redes"] #calc{display:none}
 /* Laboratorio de redes: maqueta a pantalla completa (en escritorio cabe sin hacer scroll) */
 .nl-app{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .nl-top{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.nl-pick select{font:inherit;font-weight:600;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);max-width:min(100%,360px)}
+.nl-pick select{font:inherit;font-weight:600;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);max-width:min(100%,360px)}
 .nl-left{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .nl-left .nl-canvas{flex:1 1 auto;min-height:0}
 .nl-left #nl-svg{width:100%;height:100%}
@@ -389,16 +387,8 @@ body[data-view="redes"] #calc-fab,body[data-view="redes"] #calc{display:none}
  #nl-term .term{height:340px}
  .nl-rpane{max-height:none}
 }
-.nl-list{display:flex;flex-wrap:wrap;gap:8px}
-.nl-ex{display:flex;align-items:center;gap:8px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left}
-.nl-ex .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);font-weight:700;font-size:13px;flex:none}
-.nl-ex.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.nl-ex.done .n{background:var(--ok-bg);color:var(--ok)}
 #nl-main{display:flex;flex-direction:column;gap:16px;margin-top:16px}
 .nl-intro p{margin:0 0 8px}
-.nl-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:16px;align-items:start}
-@media (max-width:980px){.nl-work{grid-template-columns:1fr}}
-.nl-side{display:flex;flex-direction:column;gap:16px;min-width:0}
 .nl-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .nl-tools .btn{padding:5px 11px;font-size:14px}
 .nl-tools [aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -441,11 +431,10 @@ body[data-view="redes"] #calc-fab,body[data-view="redes"] #calc{display:none}
 .nl-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .nl-ipf,.nl-pingf,.nl-simf{display:flex;flex-direction:column;gap:8px}
 .nl-ipf label,.nl-pingf label,.nl-simf label{display:flex;flex-direction:column;gap:3px;font-size:14px}
-.nl-ipf input,.nl-pingf input,.nl-simf input,.nl-simf select{font:15px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+.nl-ipf input,.nl-pingf input,.nl-simf input,.nl-simf select{font:16px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
 @media (min-width:640px){.nl-simf{flex-direction:row;align-items:flex-end;flex-wrap:wrap}.nl-simf label{flex:1 1 160px}}
 .nl-out{white-space:pre-wrap;font:13px var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin:8px 0 0;min-height:1em;overflow-x:auto}
-.nl-plist,.nl-ports ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:4px;font-size:14px}
-.nl-ports summary{cursor:pointer;margin-top:10px;font-weight:600}
+.nl-plist{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 #nl-term .term-row{white-space:pre}
 .nl-plist{margin-top:4px}
 #nl-dev h4{margin:12px 0 0;font-size:15px}
@@ -461,7 +450,7 @@ body[data-view="redes"] #calc-fab,body[data-view="redes"] #calc{display:none}
 .nl-msg.bad{border-color:var(--bad);background:var(--bad-bg)}
 .nl-msg code{font-size:.92em}
 .nl-ask{display:flex;flex-direction:column;gap:6px}
-.nl-ask textarea{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.nl-ask textarea{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
 .nl-mode{display:flex;gap:16px}
 .nl-mode label,.nl-chk{flex-direction:row!important;align-items:center;gap:6px!important}
 .nl-page:empty{display:none}
@@ -473,7 +462,7 @@ body[data-view="redes"] #calc-fab,body[data-view="redes"] #calc{display:none}
 .nl-recs{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .nl-recs .btn{padding:2px 8px;font-size:13px}
 .nl-recrow{display:flex;gap:6px;flex-wrap:wrap}
-.nl-recrow input{flex:1 1 130px;font:14px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+.nl-recrow input{flex:1 1 130px;font:16px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
 .nl-file{cursor:pointer}
 #nl-dev h4,#nl-httpf h4,#nl-dnsf h4{margin:12px 0 0;font-size:15px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
@@ -511,7 +500,7 @@ body[data-view="redes"] #calc-fab,body[data-view="redes"] #calc{display:none}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .form .full{grid-column:1/-1}
 .form label,.lf label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.form input,.form select,.form textarea,.lf input,.lf select,.lf textarea{font:inherit;font-size:15px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.form input,.form select,.form textarea,.lf input,.lf select,.lf textarea{font:inherit;font-size:16px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
 .form textarea,.lf textarea{min-height:56px;resize:vertical}
 .clink{font-size:14px;color:var(--accent);font-weight:600}
 .lvlhead{font-family:var(--f-display);font-weight:600;font-size:20px;margin-top:6px}
@@ -560,10 +549,10 @@ footer a{color:var(--accent)}
   </header>
 </div>
 <main class="login-wrap"><section class="login-card" id="login-root" aria-labelledby="acct-h"><p class="muted">…</p></section></main>
-<script src="js/lang/en-ui.js?v=97cbe81318"></script>
-<script src="js/i18n.js?v=97cbe81318"></script>
-<script src="env.js?v=97cbe81318"></script>
-<script src="js/sync.js?v=97cbe81318"></script>
-<script src="js/login-page.js?v=97cbe81318"></script>
+<script src="js/lang/en-ui.js?v=77ca46d823"></script>
+<script src="js/i18n.js?v=77ca46d823"></script>
+<script src="env.js?v=77ca46d823"></script>
+<script src="js/sync.js?v=77ca46d823"></script>
+<script src="js/login-page.js?v=77ca46d823"></script>
 </body>
 </html>

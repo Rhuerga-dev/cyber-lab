@@ -6,21 +6,23 @@
 'use strict';
 
 const DEFAULT_API = 'https://cyber-api.huergalabs.dev/api';   // si falta env.js
-const K = { token: 'cyberlab-token', user: 'cyberlab-user', meta: 'cyberlab-sync', api: 'cyberlab-api' };
-const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const K = { token: 'cyberlab-token', user: 'cyberlab-user', meta: 'cyberlab-sync' };
+const U = global.CLUtil;
+const get = U.store.get, set = U.store.set;
 // La URL de la API sale de env.js (window.CL_ENV), no de la pantalla de login.
-const IS_LOCALHOST = window.CLUtil.isLocal();
+const LOCAL = U.isLocal();
 const ENV = global.CL_ENV || {};
-const API = () => String((IS_LOCALHOST && ENV.API_URL_LOCAL) || ENV.API_URL || DEFAULT_API).replace(/\/$/, '');
-set(K.api, null);   // limpia la URL que se guardaba antes desde el login
-const escH = window.CLUtil.esc;
+const API = () => String((LOCAL && ENV.API_URL_LOCAL) || ENV.API_URL || DEFAULT_API).replace(/\/$/, '');
+const escH = U.esc, safeNext = U.safeNext, netError = U.netError;
 
 let token = get(K.token);
 let user = (() => { try { return JSON.parse(get(K.user) || 'null'); } catch (e) { return null; } })();
 let meta = (() => { try { return Object.assign({ version: 0, dirty: false, last: null }, JSON.parse(get(K.meta) || '{}')); } catch (e) { return { version: 0, dirty: false, last: null }; } })();
 let status = token ? 'idle' : 'out'; // out | idle | saving | ok | offline | error | conflict
 let timer = null, applying = false;
+// Saving: only one PUT at a time. A save asked for while one is on its way waits and goes
+// right after, with the new version (two at once would make the server answer 409 to itself).
+let pushing = null, pushAgain = false, pushForce = false, edits = 0;
 const saveMeta = () => set(K.meta, JSON.stringify(meta));
 
 async function call(method, path, body) {
@@ -64,19 +66,38 @@ function apply(data, version) {
   meta.version = version; meta.dirty = false; meta.last = new Date().toISOString(); saveMeta();
 }
 
-async function push(force) {
-  if (!token) return;
-  clearTimeout(timer); timer = null;
+// One PUT. Returns true if it was saved.
+async function pushOnce(force) {
   setStatus('saving');
+  const sent = edits;
   try {
     const r = await call('PUT', '/progress', { data: CL().prog, version: meta.version, force: !!force });
-    meta.version = r.version; meta.dirty = false; meta.last = r.updated_at; saveMeta(); setStatus('ok');
+    // If something changed while this was on its way, it is still pending.
+    meta.version = r.version; meta.dirty = edits !== sent; meta.last = r.updated_at; saveMeta(); setStatus('ok');
+    return true;
   } catch (e) {
-    if (e.offline) return setStatus('offline');
-    if (e.status === 401) return expired();
-    if (e.status === 409) return conflict(e.body);
-    setStatus('error');
+    if (e.offline) setStatus('offline');
+    else if (e.status === 401) expired();
+    else if (e.status === 409) conflict(e.body);
+    else setStatus('error');
+    return false;
   }
+}
+function push(force) {
+  if (!token) return Promise.resolve();
+  clearTimeout(timer); timer = null;
+  if (force) pushForce = true;
+  if (pushing) { pushAgain = true; return pushing; }   // queued: goes after the current one
+  pushing = (async () => {
+    let ok;
+    do {
+      pushAgain = false;
+      const f = pushForce; pushForce = false;
+      ok = await pushOnce(f);
+    } while (ok && pushAgain && token);
+    pushAgain = false; pushForce = false;   // on an error the next retry (or the conflict dialog) decides
+  })().finally(() => { pushing = null; });
+  return pushing;
 }
 
 async function pull() {
@@ -98,7 +119,7 @@ async function pull() {
 
 function changed() {
   if (applying) return;
-  meta.dirty = true; saveMeta();
+  meta.dirty = true; edits++; saveMeta();
   if (!token) return;
   clearTimeout(timer); timer = setTimeout(() => push(false), 1500);
   if (status !== 'saving') setStatus('pending');
@@ -140,7 +161,7 @@ function contentBanner(show) {
   let b = document.getElementById('cl-content-err');
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'cl-content-err'; b.className = 'fb bad cl-content-err'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
-  b.innerHTML = `${escH(t('No se pudieron cargar las lecciones. Comprueba tu conexión o que la API está encendida.'))} <button type="button" class="btn ghost">${escH(t('Reintentar'))}</button>`;
+  b.innerHTML = `${escH(t('No se pudieron cargar las lecciones. Revisa tu conexión a internet y vuelve a probar.'))} <button type="button" class="btn ghost">${escH(t('Reintentar'))}</button>`;
   b.querySelector('button').addEventListener('click', () => loadContent());
 }
 function loadContent() {
@@ -148,7 +169,6 @@ function loadContent() {
   if (contentLoading) return contentLoading;
   contentLoading = (async () => {
     let code = null;
-    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     if (token) {
       try {
         const res = await fetch(API() + '/content', { headers: { Authorization: 'Bearer ' + token, Accept: 'application/javascript' }, cache: 'no-cache' });
@@ -156,7 +176,7 @@ function loadContent() {
         if (res.ok) code = await res.text();
       } catch (e) {}
     }
-    if (!code && local) code = await devContent();
+    if (!code && LOCAL) code = await devContent();
     if (!code) { contentBanner(true); return false; }
     try { await runCode(code); } catch (e) { contentBanner(true); return false; }
     contentLoaded = true; contentBanner(false);
@@ -177,17 +197,15 @@ function ensureDialog() {
   return dlg;
 }
 // El login vive en su propia página (login.html). Desde la app, "Entrar" lleva allí.
-const LOCAL = window.CLUtil.isLocal();
-const safeNext = h => (/^#[a-z]{2,20}$/.test(h || '') ? h : '');
 function goLogin(reason) {
   const q = new URLSearchParams();
   const next = safeNext(location.hash); if (next) q.set('next', next);
   if (reason) q.set('r', reason);
   location.replace('login.html' + (q.toString() ? '?' + q : ''));
 }
-function open(mode, notice) {
+function open() {
   if (token && user) return openAccount(ensureDialog());
-  goLogin(notice ? 'expired' : '');
+  goLogin('');
 }
 
 /* ---------------- Página de login ---------------- */
@@ -235,11 +253,8 @@ function renderLogin(el, mode) {
       location.replace('index.html' + safeNext(params.get('next')));
     } catch (ex) {
       go.disabled = false;
-      let msg;
-      if (ex.offline) msg = t('No se puede conectar con el servidor. Comprueba que tu API está encendida y que la URL es correcta.');
-      else if (ex.status === 422 && ex.body && ex.body.errors) msg = Object.values(ex.body.errors).flat().map(tr).join(' ');
-      else if (ex.status === 429) msg = t('Demasiados intentos. Espera un minuto y vuelve a probar.');
-      else msg = tr((ex.body && ex.body.message) || ex.message);
+      const msg = netError(ex)
+        || (ex.status === 422 && ex.body && ex.body.errors ? Object.values(ex.body.errors).flat().map(tr).join(' ') : tr((ex.body && ex.body.message) || ex.message));
       err.innerHTML = `<div class="fb bad">${escH(msg)}</div>`;
     }
   });
@@ -320,7 +335,7 @@ function openAccount(d) {
   if (vb) vb.addEventListener('click', async () => {
     const m = d.querySelector('#acct-verify-msg'); vb.disabled = true;
     try { const r = await call('POST', '/email/resend'); m.textContent = tr(r.message); }
-    catch (x) { vb.disabled = false; if (x.status === 401) return expired(); m.textContent = x.status === 429 ? t('Demasiados intentos. Espera un rato y vuelve a probar.') : tr((x.body && x.body.message) || x.message); }
+    catch (x) { vb.disabled = false; if (x.status === 401) return expired(); m.textContent = x.status === 429 ? t('Demasiados intentos. Espera un rato y vuelve a probar.') : netError(x) || tr((x.body && x.body.message) || x.message); }
   });
   d.querySelector('#acct-sync').addEventListener('click', async () => { await (meta.dirty ? push(false) : pull()); openAccount(d); });
   d.querySelector('#acct-out').addEventListener('click', async () => {
@@ -332,7 +347,7 @@ function openAccount(d) {
 }
 
 // Reiniciar el progreso: pide la contraseña, la API vacía la copia de la nube y este navegador borra la suya.
-const PROGRESS_KEYS = ['cyberlab-v1', 'cyberlab-netlab-v1', 'cyberlab-netlab', 'cyberlab-ios-v1'];
+const PROGRESS_KEYS = ['cyberlab-v1', 'cyberlab-netlab-v1', 'cyberlab-netlab', 'cyberlab-ios-v1', 'cyberlab-retos-v1'];
 function openReset(d) {
   view = { kind: 'reset' };
   d.innerHTML = `
@@ -362,10 +377,8 @@ function openReset(d) {
       location.replace(location.pathname + '#ruta'); location.reload();
     } catch (x) {
       go.disabled = false; pw.select();
-      if (x.offline) err.textContent = t('No puedo conectar con el servidor ahora mismo. Comprueba que tu API está encendida.');
-      else if (x.status === 401) return expired();
-      else if (x.status === 429) err.textContent = t('Demasiados intentos. Espera un minuto y vuelve a probar.');
-      else err.textContent = tr((x.body && x.body.errors && x.body.errors.password && x.body.errors.password[0]) || (x.body && x.body.message) || t('No se ha podido reiniciar. Inténtalo otra vez.'));
+      if (x.status === 401) return expired();
+      err.textContent = netError(x) || tr((x.body && x.body.errors && x.body.errors.password && x.body.errors.password[0]) || (x.body && x.body.message) || t('No se ha podido reiniciar. Inténtalo otra vez.'));
     }
   });
   if (!d.open) d.showModal();
@@ -379,8 +392,7 @@ async function refreshUser() {
 
 // Mensaje de error de un formulario: primero el del campo, luego el general.
 function formError(x, field) {
-  if (x.offline) return t('No puedo conectar con el servidor ahora mismo. Comprueba que tu API está encendida.');
-  if (x.status === 429) return t('Demasiados intentos. Espera un minuto y vuelve a probar.');
+  const net = netError(x); if (net) return net;
   const errs = x.body && x.body.errors;
   if (errs) return (field && errs[field] ? errs[field] : Object.values(errs).flat()).map(tr).join(' ');
   return tr((x.body && x.body.message) || x.message);
@@ -528,7 +540,7 @@ if (global.I18N) global.I18N.onChange(kind => { if (kind === 'lang') relang(); }
 
 function init() {
   const b = document.getElementById('acct-btn');
-  if (b) b.addEventListener('click', () => open('login'));
+  if (b) b.addEventListener('click', () => open());
   paintButton();
   if (token) {
     let fresh = false; try { fresh = sessionStorage.getItem('cl-fresh-login') === '1'; sessionStorage.removeItem('cl-fresh-login'); } catch (e) {}

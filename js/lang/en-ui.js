@@ -1,7 +1,7 @@
 /* Diccionario español → inglés (ui) */
 (window.I18N_DICT = window.I18N_DICT || { en: {} }).en = window.I18N_DICT.en || {};
 Object.assign(window.I18N_DICT.en, {
-  "No se pudieron cargar las lecciones. Comprueba tu conexión o que la API está encendida.": "The lessons could not be loaded. Check your connection or that the API is running.",
+  "No se pudieron cargar las lecciones. Revisa tu conexión a internet y vuelve a probar.": "The lessons could not be loaded. Check your internet connection and try again.",
   "Reintentar": "Retry",
   "Para usar Cyber Lab, entra con tu cuenta o crea una. Tu progreso se guarda en la nube y puedes hablar con los agentes con IA.": "To use Cyber Lab, sign in with your account or create one. Your progress is saved in the cloud and you can talk to the AI agents.",
   "Seguir sin cuenta": "Continue without an account",
@@ -527,7 +527,7 @@ Object.assign(window.I18N_DICT.en, {
   "(si te dieron uno)": "(if you were given one)",
   "Ya tengo cuenta": "I already have an account",
   "Crear una cuenta": "Create an account",
-  "No se puede conectar con el servidor. Comprueba que tu API está encendida y que la URL es correcta.": "Can't connect to the server. Check that your API is running and that the URL is correct.",
+  "No se puede conectar con el servidor. Revisa tu conexión a internet y vuelve a probar en un momento.": "Can't connect to the server. Check your internet connection and try again in a moment.",
   "¿Qué progreso conservas?": "Which progress do you want to keep?",
   "Tu cuenta ya tiene progreso guardado y este navegador también.": "Your account already has saved progress, and so does this browser.",
   "Otro dispositivo guardó cambios mientras usabas este.": "Another device saved changes while you were using this one.",
