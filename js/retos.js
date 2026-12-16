@@ -23,7 +23,13 @@ const save = () => { try { global.CL.save(); } catch (e) {} };
 function readAll() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
 function writeAll(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
 const mastered = id => !!pr(id).d;
-function isOpen(id) { const L = list(), i = L.findIndex(r => r.id === id); return i <= 0 || mastered(L[i - 1].id) || !!(pr(id).g || pr(id).p); }
+// A reto opens when the previous reto of its own series (optional `serie` field) is mastered,
+// so a new series (e.g. 'he') doesn't wait for the DVWA / Juice Shop ones.
+function isOpen(id) {
+  const L = list(), i = L.findIndex(r => r.id === id); if (i < 0) return true;
+  const prev = L.slice(0, i).filter(r => (r.serie || '') === (L[i].serie || '')).pop();
+  return !prev || mastered(prev.id) || !!(pr(id).g || pr(id).p);
+}
 function tierOpen(id, k) { const x = pr(id); return k === 'g' || (k === 'p' && !!(x.g || x.p || x.d)) || (k === 'd' && !!(x.p || x.d)); }
 const bestTier = id => { const x = pr(id); return x.p || x.d ? 'd' : x.g ? 'p' : 'g'; };
 

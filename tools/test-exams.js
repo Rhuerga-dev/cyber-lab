@@ -5,13 +5,18 @@ const block = (start, open) => { const i = src.indexOf(start); let d = 0, j = sr
 const store = {}; global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
 const lines = src.split('\n'), from = lines.findIndex(l => l.startsWith('const rnd = ')), to = lines.findIndex(l => l.startsWith('const shuffle = '));
 let code = lines.slice(from, to + 1).join('\n') + '\n';
-for (const b of ['BANK_F1', 'BANK_F2', 'BANK_F3', 'BANK_CISCO']) code += block('const ' + b + ' = [', '[') + ';\n';
+for (const b of ['BANK_F1', 'BANK_F2', 'BANK_F3', 'BANK_CISCO', 'BANK_HE']) code += block('const ' + b + ' = [', '[') + ';\n';
 code += block('const EXAMS = {', '{') + ';\n';
 const es = lines.findIndex(l => l.startsWith("const EXAM_SEEN")); code += lines.slice(es, es + 3).join('\n') + '\n' + block('function buildExam', '{') + '\n';
-code += 'module.exports = { buildExam, EXAMS };';
+code += 'module.exports = { buildExam, EXAMS, BANKS: { f1: BANK_F1, f2: BANK_F2, f3: BANK_F3, cisco: BANK_CISCO, he: BANK_HE } };';
 const m = { exports: {} }; new Function('module', 'require', code)(m, require);
+// Questions added by the lesson files (private/js/lessons/*.js, CL_EXTRA) join their phase bank, as in the browser.
+const vm = require('vm'), fs = require('fs'), path = require('path'), LDIR = path.join(__dirname, '../private/js/lessons');
+const sb = { window: {}, console }; sb.window.I18N_DICT = { en: {} }; vm.createContext(sb);
+fs.readdirSync(LDIR).filter(f => f.endsWith('.js')).forEach(f => vm.runInContext('var window = this.window;' + fs.readFileSync(path.join(LDIR, f), 'utf8'), sb, { filename: f }));
+(sb.window.CL_EXTRA || []).forEach(fn => { const x = typeof fn === 'function' ? fn({ has: () => () => false, line: () => () => false, ok: () => () => false, ios: () => () => false, net: () => () => false, reach: () => () => false, all: () => () => false }) : fn; (x.bank || []).forEach(q => m.exports.BANKS[x.phase] && m.exports.BANKS[x.phase].push(q)); });
 let bad = 0;
-for (const ph of ['f1', 'f2', 'f3', 'cisco']) {
+for (const ph of ['f1', 'f2', 'f3', 'cisco', 'he']) {
   let prev = null; const res = [];
   for (let i = 0; i < 5; i++) {
     const ex = m.exports.buildExam(12, ph), qs = ex.map(q => q.q);
